@@ -233,4 +233,4 @@ Built by [Log10x](https://www.log10x.com) to help teams safely filter log patter
 
 ## License
 
-Apache License 2.0. See [LICENSE](LICENSE).
+MIT License. See [LICENSE](LICENSE).
