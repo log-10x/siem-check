@@ -173,7 +173,7 @@ The scan reads query strings saved in the SIEM. Review these by hand:
 - CloudWatch derived metrics
 - Searches people type during an incident
 
-Service names under 4 characters can match other text; the script prints a warning. A dashboard scan can take 1 to 2 minutes in a large organization; `--skip-dashboards` skips it.
+Service names under 4 characters can match other text; the script prints a warning. A dashboard scan can take 1 to 2 minutes in a large organization. On Datadog and Splunk, `--skip-dashboards` skips it.
 
 ## Example Output
 
