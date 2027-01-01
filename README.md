@@ -2,7 +2,7 @@
 
 Check if your SIEM has downstream dependencies on a log pattern **before** you filter it.
 
-These scripts query your SIEM's configuration APIs (read-only) and report which monitors, alerts, dashboards, saved searches, and other artifacts reference a specific service + severity combination. If the report says "OK — Safe to filter," you can proceed with confidence.
+The scripts read the SIEM's configuration with read-only access and list the monitors, alerts, dashboards and saved searches that use a service and severity.
 
 No data is sent anywhere. Everything runs locally.
 
@@ -155,22 +155,25 @@ cloudwatch:GetDashboard
 
 ## How Matching Works
 
-The scripts use **Strategy B+** matching:
+The scripts match in five steps:
 
 1. Extract service name, severity, and keywords from your input
 2. Fetch all configuration objects from the SIEM API
-3. For each object's query string, check for service match using **word boundaries** (not bare substrings)
-4. Skip **negated** matches (e.g., `NOT service:foo`)
-5. Cross-reference severity using a mapping table that covers aliases (`error` matches `err`, `erro`; `critical` matches `crit`, `fatal`, `panic`, `emergency`)
+3. For each object's query string, check for the service name as a whole word
+4. Skip negated matches, such as `NOT service:foo`
+5. Check the severity and its aliases: `error` matches `err` and `erro`; `critical` matches `crit`, `fatal`, `panic` and `emergency`
 
-### Limitations
+### What the scan reads
 
-- Cannot resolve indirect references: Splunk macros/lookups, Datadog facets/tags, Elasticsearch runtime fields/enrich policies, CloudWatch derived metrics
-- Cannot detect ad-hoc searches (an SRE who manually searches for this pattern during incidents leaves no API trace)
-- Short service names (< 4 characters) may produce false positives — a warning is printed
-- Dashboard scans require N+1 API calls and may take 1-2 minutes for large organizations
+The scan reads query strings saved in the SIEM. Review these by hand:
 
-These limitations are printed in every report footer.
+- Splunk macros and lookups
+- Datadog facets and tags
+- Elasticsearch runtime fields and enrich policies
+- CloudWatch derived metrics
+- Searches people type during an incident
+
+Service names under 4 characters can match other text; the script prints a warning. A dashboard scan can take 1 to 2 minutes in a large organization. On Datadog and Splunk, `--skip-dashboards` skips it.
 
 ## Example Output
 
@@ -197,7 +200,7 @@ Checking: service=payment-service, severity=error
 ── SLOs ──
   No matching SLOs found.
 
-── Saved Views ��─
+── Saved Views ──
   No matching saved views found.
 
 ── Log Pipelines ──
@@ -229,7 +232,7 @@ DEPENDENCY CHECK REPORT — Datadog
 
 ## About
 
-Built by [Log10x](https://www.log10x.com) to help teams safely filter log patterns without breaking downstream dependencies.
+Built by [Log10x](https://www.log10x.com).
 
 ## License
 
